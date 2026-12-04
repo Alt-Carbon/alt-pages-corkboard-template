@@ -197,7 +197,6 @@ singletons:
       - { label: CV, name: cv, widget: file, required: false, hint: "Optional PDF, linked next to Experience." }
       - { label: Contact, name: contact, widget: text, required: false, hint: "Use [text](mailto:you@example.com) for the email link." }
       - { label: Facts, name: facts, widget: list, required: false, collapsed: true, summary: "{{fields.label}}: {{fields.value}}", hint: "Small details not said elsewhere on the page, e.g. where you are based, your time zone, languages.", fields: [ { label: Label, name: label, widget: string }, { label: Value, name: value, widget: string } ] }
-      - { label: Short bio, name: shortBio, widget: text, required: false, hint: "Third person, two sentences. Shown with a Copy button, for anyone introducing you or listing you as a speaker." }
   - name: reading
     label: Reading
     icon: menu_book
@@ -284,7 +283,7 @@ site_pages:
     fields:
       - { group: The memo, fields: [about.paragraphs, about.experience] }
       - { group: The postcard, fields: [about.contact] }
-      - { group: Not on the board, fields: [about.facts, about.shortBio, about.cv] }
+      - { group: Not on the board, fields: [about.facts, about.cv] }
     note: "Your short bio goes into what search engines read about you. A fact labelled Based in replaces your place on the name tag and the polaroid."
   - { own: pages, entry_url: "/{slug}" }
 collections:
