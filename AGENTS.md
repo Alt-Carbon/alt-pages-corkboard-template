@@ -65,7 +65,7 @@ Files: `src/layouts/Board.astro` (the page), `src/board/board.css` (the board an
 
 ### Parts of the page
 
-`.sheet`, `.memo`, `.polaroid`, `.receipt`, `.cal`, `.letters`, `.post`, `.bignote` the kinds of paper · `.leaf` one of your own pages (`content/pages`) on the board · `.pin`, `.tape`, `.stamp`, `.deco` decorations · `.essay` a piece of writing or one of your pages on its own address (`/writing/<name>`, `/<name>`)
+`.sheet`, `.memo`, `.polaroid`, `.receipt`, `.cal`, `.letters`, `.post`, `.bignote` the kinds of paper · `.leaf` one of your own pages (`content/pages`) on the board · `.pin`, `.tape`, `.stamp`, `.deco` decorations · `.deco.extra` the drawn fillers that show on bare cork when the board has room (hide them all with `.extra{display:none!important}`) · `.essay` a piece of writing or one of your pages on its own address (`/writing/<name>`, `/<name>`)
 
 ## The editor's marks: data-field
 

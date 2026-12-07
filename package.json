@@ -20,7 +20,8 @@
     "sample:shelf": "node scripts/sample-shelf.mjs",
     "check:fit": "node scripts/check-fit.mjs",
     "sample:posts": "node scripts/sample-posts.mjs",
-    "update-from-template": "node scripts/update-from-template.mjs"
+    "update-from-template": "node scripts/update-from-template.mjs",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.2.0",

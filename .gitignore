@@ -13,3 +13,5 @@ public/hello/config.json
 public/custom.css
 public/admin/agents.md
 public/admin/demo.js
+# npm run demo builds here
+.demo/

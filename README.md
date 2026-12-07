@@ -13,6 +13,7 @@ npm run build      # writes dist/
 npm run preview    # serves dist/ the way Cloudflare will, at http://localhost:8787
 npm test           # parser tests, no network
 npm run check:fit  # after a build: is any text on the board hidden? (needs Google Chrome)
+npm run demo       # the public demo: fuller sample content from demo/content, built in .demo/dist
 ```
 
 `npm run dev` and `npm run build` first run `scripts/prepare.mjs`, which reads the repository name from git, writes the editor's configuration to `public/admin/config.yml`, and writes the Goodreads profile id to `public/reading/config.json`. None of these are committed.
@@ -49,6 +50,8 @@ Where each paper sits, the stickers and tapes, and how tall each paper may grow 
 ## Fitting any content
 
 Papers whose content grows (the memo, Now note, receipt, contents sheet, research stack and postcard) have a height cap in `layout.json` → `caps`. Past it the text fades out with a "+N more · tap to read all" tag, and lifting the paper shows all of it. The name badge's one-liner stops at two lines, a long greeting shrinks and then wraps, and more than four social links become a three-wide sheet of stamps.
+
+The layout is drawn for a full board. With less on it, two things fill the bare cork, and neither changes a board that is already full: a paper with more to show than its cap (usually the contents sheet) grows into the free space above and below it, moving up if it must; and the holes left get an *extra*, a drawn thing with none of your content (a paint chip card, a ticket stub, a pressed leaf, a map of your town, a fortune slip, a doodled sticky note, a pin badge). Each extra has a few spots to try in `layout.json` → `extras` and shows in the first one no paper covers, under the papers. Phones show neither.
 
 `npm run check:fit` proves it. It serves `dist/`, opens the board in Chrome at 1440×900, 1280×720, 1920×1080 and 1024×768, tests every line of text for whether anything covers it or it is off the screen, and exits non-zero if so. `STRESS=1 npm run build` builds the same board with long content everywhere (doubled paragraphs and lists, long titles, a long name, six social links) to run the check against. In a browser, add `?check` to the address to see the same report on the page, with problems outlined in red.
 

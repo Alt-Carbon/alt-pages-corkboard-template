@@ -34,6 +34,18 @@ const STICKERS = {
 const PICTURES = {};
 for (const [k, h] of Object.entries(PICTURES)) STICKERS[k] = () => `<img src="/board/stickers/${k}.png" alt="" style="height:${h}px" draggable="false">`;
 
+// Extras: small drawn things that fill bare cork when the owner has less on the board than the layout
+// was drawn for (placeExtras below). No owner content in them, except the town on the map.
+const EXTRAS = {
+  chips: () => `<div class="chips">${[["#7FA7C9", "Monsoon 04"], ["#E9B949", "Turmeric 12"], ["#C8664A", "Brick 31"], ["#7C9A5B", "Moss 07"], ["#3F3B52", "Basalt 22"]].map(([c, n]) => `<i style="background:${c}"><span>${n}</span></i>`).join("")}<b>sample card</b></div>`,
+  ticket: () => `<div class="ticket"><span class="stub">No. 004127</span><span class="main"><b>Admit one</b><small>Row F · Seat 12</small></span></div>`,
+  fortune: () => `<div class="fortune">You will finish the thing you started.<small>Lucky numbers 4 · 8 · 15</small></div>`,
+  leaf: () => `<div class="leafcard"><svg viewBox="0 0 80 120"><path d="M40 6C14 30 10 70 38 110c30-38 28-80 2-104z" fill="#7C9A5B" stroke="#566F3D" stroke-width="2"/><path d="M40 12v104M40 40l-14-10M40 56l16-12M40 72l-16-10M40 88l14-10" stroke="#566F3D" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>found on a walk</span></div>`,
+  doodle: () => `<div class="doodle"><svg viewBox="0 0 120 120"><g fill="none" stroke="#2B4C9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="20"/><path d="M60 22v-12M60 110v-12M22 60h-12M110 60h-12M33 33l-8-8M95 95l-8-8M33 87l-8 8M95 25l-8 8"/><path d="M52 56h.5M68 56h.5M51 67c5 5 13 5 18 0"/></g></svg></div>`,
+  button: () => `<div class="button"><span>hello<br>there</span></div>`,
+  map: (d) => `<div class="map"><svg viewBox="0 0 240 160" preserveAspectRatio="none"><path d="M-10 120C50 100 90 130 140 96s80-40 120-30M60 -10c10 50-10 90 20 180M170 -10c-20 60 10 110-10 180" stroke="#fff" stroke-width="9" fill="none"/><path d="M-10 52h260" stroke="#F3D98B" stroke-width="7"/><circle cx="118" cy="74" r="9" fill="var(--red)" stroke="#fff" stroke-width="3"/></svg><span>you are here${d.town ? `, ${escHtml(d.town)}` : ""}</span></div>`,
+};
+
 // ---------- the editor's preview types into the name and greeting as the owner edits them (the hidden
 // text copies marked data-field); redraw the name tag and the letter stickers from that text.
 const live = (sel, draw) => {
@@ -73,21 +85,85 @@ const fitStage = () => { const s = Math.min((innerWidth - 56) / W, (innerHeight 
 fitStage(); addEventListener("resize", fitStage);
 
 // ---------- caps: each .fit block may grow to data-cap board px; past that it fades and counts what is hidden
+const capOne = (f, cap) => {
+  f.style.maxHeight = cap + "px"; f.classList.add("capped");
+  f.parentElement.querySelectorAll(":scope > .more-tag").forEach((t) => t.remove());
+  const over = f.scrollHeight > cap + 2; f.classList.toggle("clipped", over);
+  if (!over) return;
+  const kids = f.matches("ol,ul") ? [...f.children] : [...f.querySelectorAll("p, li")];
+  const hidden = kids.filter((k) => k.offsetTop + k.offsetHeight > cap + 2).length;
+  const tag = document.createElement("span"); tag.className = "more-tag";
+  tag.textContent = (hidden ? `+${hidden} more` : "more") + " · tap to read all";
+  f.insertAdjacentElement("afterend", tag);
+};
+
+// ---------- room to spare. layout.json is drawn for a full board; an owner with less to say leaves
+// bare cork. Two things use it, and neither changes a board that is already full:
+//   1. a paper with more to show than its cap grows into the free cork above and below it
+//      (moving up if it must), so the board shows more of what the owner wrote;
+//   2. the holes left get an extra (layout.json "extras"): a paint chip card, a ticket stub, a pressed
+//      leaf. Each has a few spots to try and shows in the first one where no paper is, under the papers.
+const PHONE = matchMedia("(max-width:760px), (max-height:460px)");
+const GAP = 26, EDGE = 24;
+// a paper's box on the board, in board px, with its tilt and scale
+const boxOf = (el) => {
+  const st = el.style, x = +st.getPropertyValue("--x"), y = +st.getPropertyValue("--y");
+  const r = (parseFloat(st.getPropertyValue("--r")) || 0) * Math.PI / 180, sc = +st.getPropertyValue("--sc") || 1;
+  const w = el.offsetWidth, h = el.offsetHeight, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+  const W = (w * c + h * s) * sc, H = (w * s + h * c) * sc, cx = x + w / 2, cy = y + h / 2;
+  return { l: cx - W / 2, r: cx + W / 2, t: cy - H / 2, b: cy + H / 2, cy };
+};
+const xOverlap = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l);
+const hits = (a, b, inset = 12) => xOverlap(a, b) > inset && Math.min(a.b, b.b) - Math.max(a.t, b.t) > inset;
+const shown = () => items.filter((el) => el.offsetParent);
+
+const growIntoRoom = () => {
+  const papers = shown().filter((el) => el.querySelector(".fit.clipped")).sort((a, b) => boxOf(a).t - boxOf(b).t);
+  for (const el of papers) {
+    const f = el.querySelector(".fit.clipped"), me = boxOf(el);
+    // the papers above and below it: any that share more than a sliver of its width
+    const col = shown().filter((o) => o !== el).map(boxOf).filter((o) => xOverlap(o, me) > 24);
+    const top = Math.max(EDGE, ...col.filter((o) => o.cy < me.cy).map((o) => o.b));
+    const bottom = Math.min(DATA.h - EDGE, ...col.filter((o) => o.cy >= me.cy).map((o) => o.t));
+    const down = Math.max(0, bottom - me.b - GAP), up = Math.max(0, me.t - top - GAP);
+    const want = f.scrollHeight - f.clientHeight;
+    const grow = Math.min(want, down + up);
+    if (grow < 40) continue; // not worth a move
+    const rise = Math.max(0, grow - down);
+    if (rise) el.style.setProperty("--y", +el.style.getPropertyValue("--y") - Math.round(rise));
+    capOne(f, +f.dataset.cap + Math.round(grow));
+  }
+};
+
+const extrasEl = document.createElement("div");
+extrasEl.id = "extras"; extrasEl.setAttribute("aria-hidden", "true");
+stage.insertBefore(extrasEl, stage.firstChild); // first, so every paper sits on top of the extras
+const extras = (DATA.extras || []).filter((e) => EXTRAS[e.v]).map((e) => {
+  const el = document.createElement("div");
+  el.className = `deco extra ${e.v}`; el.innerHTML = EXTRAS[e.v](DATA);
+  extrasEl.appendChild(el);
+  return { el, at: e.at || [] };
+});
+const placeExtras = () => {
+  const taken = shown().map(boxOf);
+  for (const { el, at } of extras) {
+    el.hidden = false;
+    const spot = at.find((p) => { place(el, p); const b = boxOf(el); return !taken.some((t) => hits(t, b)); });
+    if (spot) taken.push(boxOf(el)); else el.hidden = true;
+  }
+};
+
 const applyCaps = () => {
   if (q.has("nocap")) return;
-  stage.querySelectorAll(".fit[data-cap]").forEach((f) => {
-    const cap = +f.dataset.cap; f.style.maxHeight = cap + "px"; f.classList.add("capped");
-    f.parentElement.querySelectorAll(":scope > .more-tag").forEach((t) => t.remove());
-    const over = f.scrollHeight > cap + 2; f.classList.toggle("clipped", over);
-    if (!over) return;
-    const kids = f.matches("ol,ul") ? [...f.children] : [...f.querySelectorAll("p, li")];
-    const hidden = kids.filter((k) => k.offsetTop + k.offsetHeight > cap + 2).length;
-    const tag = document.createElement("span"); tag.className = "more-tag";
-    tag.textContent = (hidden ? `+${hidden} more` : "more") + " · tap to read all";
-    f.insertAdjacentElement("afterend", tag);
-  });
+  // start again from layout.json each time (the fonts and the syncs arrive later and change heights)
+  stage.classList.add("settling");
+  for (const el of items) { const p = DATA.items[el.dataset.id]; if (p) el.style.setProperty("--y", p.y); }
+  stage.querySelectorAll(".fit[data-cap]").forEach((f) => capOne(f, +f.dataset.cap));
+  if (!PHONE.matches) { growIntoRoom(); placeExtras(); }
+  requestAnimationFrame(() => stage.classList.remove("settling"));
 };
 applyCaps();
+PHONE.addEventListener?.("change", applyCaps);
 document.fonts?.ready.then(applyCaps); // the handwriting font arrives late and changes heights
 requestAnimationFrame(() => requestAnimationFrame(() => { fit.classList.add("ready"); stage.classList.add("ready"); }));
 

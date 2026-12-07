@@ -68,7 +68,9 @@ const W = data.pages.length ? layout.pagesWidth : 1600;
 // html:root, not :root: this style comes before board.css, whose :root sets the same variables
 // to their defaults, so the owner's Site settings need the stronger selector to show.
 const vars = `html:root{--wall:${site.wall};--tint-a:${CORK[site.cork] ?? 0.24};--accent:${accent.light}}`;
-const boardData = { name: site.name, w: W, items: layout.items, decos: layout.decos, hide: writingPage.hide, pages: mine.map((p) => p.id) };
+// town: for the map extra (board.js), from About's "Based in" or Site settings' place, as the photo's caption is
+const town = ((about.facts || []).find((f) => f.label === "Based in")?.value || site.place || "").split(",")[0]!.trim();
+const boardData = { name: site.name, w: W, h: 1000, items: layout.items, decos: layout.decos, extras: layout.extras, town, hide: writingPage.hide, pages: mine.map((p) => p.id) };
 ---
 <!doctype html>
 <html lang="en">

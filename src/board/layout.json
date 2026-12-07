@@ -178,6 +178,124 @@
       "s": 1
     }
   ],
+  "_extras": "Fillers for bare cork (board.js placeExtras): each tries its spots in order and shows in the first one no paper overlaps, under the papers. On a full board none of them shows.",
+  "extras": [
+    {
+      "v": "chips",
+      "at": [
+        {
+          "x": 1430,
+          "y": 40,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "v": "ticket",
+      "at": [
+        {
+          "x": 1340,
+          "y": 440,
+          "r": -7
+        },
+        {
+          "x": 1030,
+          "y": 872,
+          "r": -4
+        }
+      ]
+    },
+    {
+      "v": "fortune",
+      "at": [
+        {
+          "x": 1010,
+          "y": 900,
+          "r": 2
+        },
+        {
+          "x": 1330,
+          "y": 640,
+          "r": 3
+        }
+      ]
+    },
+    {
+      "v": "map",
+      "at": [
+        {
+          "x": 50,
+          "y": 566,
+          "r": -3
+        },
+        {
+          "x": 640,
+          "y": 350,
+          "r": 3
+        }
+      ]
+    },
+    {
+      "v": "leaf",
+      "at": [
+        {
+          "x": 690,
+          "y": 340,
+          "r": 5
+        },
+        {
+          "x": 1414,
+          "y": 584,
+          "r": -5
+        },
+        {
+          "x": 1040,
+          "y": 560,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "v": "doodle",
+      "at": [
+        {
+          "x": 600,
+          "y": 60,
+          "r": -4
+        },
+        {
+          "x": 80,
+          "y": 268,
+          "r": 3
+        },
+        {
+          "x": 700,
+          "y": 610,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "v": "button",
+      "at": [
+        {
+          "x": 1140,
+          "y": 100,
+          "r": 0
+        },
+        {
+          "x": 1080,
+          "y": 600,
+          "r": 0
+        },
+        {
+          "x": 880,
+          "y": 520,
+          "r": 0
+        }
+      ]
+    }
+  ],
   "caps": {
     "about": 440,
     "now": 410,

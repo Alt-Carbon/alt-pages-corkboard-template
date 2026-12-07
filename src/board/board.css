@@ -347,3 +347,37 @@ img{display:block}
 #shelfdlg .src:empty{display:none}
 @media (max-width:760px){#shelfdlg .sheet.shelf{padding:44px 16px 32px;width:calc(100vw - 16px)}}
 .sheet:focus{outline:none}
+
+/* ---------------------------------------------------------------- extras
+   Drawn things that fill bare cork when the owner has less on the board than layout.json was drawn
+   for (placeExtras in board.js; spots in layout.json "extras"). They sit under every paper. */
+#stage.settling .item{transition:none!important}
+.deco.extra{pointer-events:none;filter:none}
+.deco.extra[hidden]{display:none}
+.chips{width:112px;padding:8px 8px 10px;background:#fff;box-shadow:var(--shadow)}
+.chips i{display:flex;align-items:flex-end;height:58px;margin-bottom:6px;padding:4px 6px}
+.chips span{font:500 9px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.92)}
+.chips b{display:block;margin-top:4px;text-align:center;font:500 var(--fs-2xs)/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ticket{display:flex;width:236px;height:92px;background:var(--pink);box-shadow:var(--shadow);color:#7A2335;font-family:var(--font-mono);text-transform:uppercase;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#000 9.5px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 50%,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#000 9.5px) right/51% 100% no-repeat}
+.ticket .stub{display:grid;place-items:center;width:56px;border-right:2px dashed rgba(122,35,53,.45);writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.08em}
+.ticket .main{display:grid;align-content:center;gap:6px;padding:0 18px}
+.ticket b{font:700 22px/1 var(--font-mono);letter-spacing:.14em}
+.ticket small{font-size:10px;letter-spacing:.1em}
+.fortune{width:262px;padding:9px 14px 8px;background:#fff;box-shadow:var(--shadow);font:var(--fs-xs)/1.3 var(--font-mono);color:var(--red);text-align:center}
+.fortune small{display:block;margin-top:3px;font-size:10px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.leafcard{display:grid;justify-items:center;gap:6px;width:150px;padding:16px 12px 12px;background:#E9DFC7;box-shadow:var(--shadow)}
+.leafcard svg{width:66px;height:100px}
+.leafcard span{font:600 19px/1 var(--hand);color:#566F3D}
+.map{position:relative;width:252px;height:176px;padding:8px;background:#fff;box-shadow:var(--shadow)}
+.map svg{display:block;width:100%;height:100%;background:#DDE8CF;
+  background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:16px 16px}
+.map span{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%) rotate(-3deg);padding:4px 12px;background:rgba(255,236,150,.95);white-space:nowrap;font:700 18px/1 var(--hand);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.doodle{width:176px;height:170px;padding:22px;background:var(--green);box-shadow:var(--shadow);
+  background-image:linear-gradient(315deg,rgba(0,0,0,.08) 0 14px,rgba(255,255,255,.16) 14px 15px,transparent 15px)}
+.doodle svg{display:block;width:100%;height:100%}
+.button{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;text-align:center;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),transparent 45%),repeating-linear-gradient(45deg,var(--orange) 0 9px,var(--gold) 9px 18px);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.35)}
+.button span{padding:4px 8px;background:#fff;border-radius:6px;font:700 15px/1 var(--hand);color:var(--ink);transform:rotate(-6deg)}
